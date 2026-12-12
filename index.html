@@ -130,7 +130,7 @@ canvas:focus{outline:none}
 .lobby .seat img{width:64px;height:64px;display:block;margin:0 auto 4px}
 .lobby .seat b{display:block;font-size:13px;color:var(--ink);word-break:break-all}
 .lobby .seat.me{border-color:var(--player);border-width:3px}
-.lobby .seat.ai{opacity:.55}
+.lobby .seat.ai{opacity:.85;border-style:dashed}
 .lobby .seat .tag{display:inline-block;margin-top:3px;padding:1px 6px;border-radius:8px;background:var(--line);font-weight:800}
 .teamboss{border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 10px}
 .teamboss b{font-size:18px}
@@ -1542,7 +1542,7 @@ function netGuestMsg(data){
   else if(m.t==='vote'){voteG={boss:m.boss,end:Date.now()+clamp(+m.sec||15,3,30)*1000,sent:null};showVote();}
   else if(m.t==='vote_end'){voteG=null;hideVote(m.ok?'':String(m.msg||'再戦しません。').slice(0,80));}
   else if(m.t==='title')guestLobby();
-  else if(m.t==='lobby'){netLobby=Array.isArray(m.l)?m.l.slice(0,4).map(e=>({n:cleanName(e.n)||'友達',w:WEAPONS[e.w]?e.w:'snipe',h:e.h?1:0,s:+e.s})):[];if(Number.isInteger(m.lv)&&m.lv>=0&&m.lv<100)netLv=m.lv;netLt=!!m.lt;if(!mode){renderHome();if(titleTab==='home')renderBattle();}}
+  else if(m.t==='lobby'){netLobby=Array.isArray(m.l)?m.l.slice(0,4).map(e=>({n:cleanName(e.n)||'友達',w:WEAPONS[e.w]?e.w:'snipe',h:e.h?1:0,s:+e.s})):[];netLobbyAi=Array.isArray(m.ai)?m.ai.filter(w=>WEAPONS[w]).slice(0,3):[];if(Number.isInteger(m.lv)&&m.lv>=0&&m.lv<100)netLv=m.lv;netLt=!!m.lt;if(!mode){renderHome();if(titleTab==='home')renderBattle();}}
 }
 function guestStart(m){
   if(BOSS_TYPES[m.boss])bossTypeId=m.boss;
@@ -1659,8 +1659,8 @@ function netSummary(){
   const on=!!netRole;if(on&&!netWasOn)wrap.open=true;netWasOn=on;   // 部屋を作った・入ったときは開く
 }
 function netLobbySend(force){
-  if(netRole!=='host')return;const l=lobbyList().map(e=>({n:e.me&&!playerName?'ホスト':e.n,w:e.w,h:e.h||0,s:e.s}));const j=JSON.stringify([l,bossLv,bossLight]);
-  if(j===netLobbyLast&&!force)return;netLobbyLast=j;netSendAll({t:'lobby',l,lv:bossLv,lt:bossLight?1:0});
+  if(netRole!=='host')return;const l=lobbyList().map(e=>({n:e.me&&!playerName?'ホスト':e.n,w:e.w,h:e.h||0,s:e.s})),ai=lobbyAi(lobbyList()).map(a=>a.w);const j=JSON.stringify([l,ai,bossLv,bossLight]);
+  if(j===netLobbyLast&&!force)return;netLobbyLast=j;netSendAll({t:'lobby',l,ai,lv:bossLv,lt:bossLight?1:0});
 }
 function renderNet(){
   netLobbySend();if(!mode){try{if(titleTab==='home')renderBattle();}catch(e){}}
@@ -5113,10 +5113,22 @@ function lobbyList(){
   if(netRole==='guest'&&netG&&netG.st!=='room'&&netG.st!=='joining'&&netLobby.length)return netLobby.map(e=>({...e,w:e.s===netG.slot?weaponId:e.w,me:e.s===netG.slot?1:0}));
   return[{n:playerName||'あなた',w:weaponId,me:1,h:1,s:-1}];
 }
+// 空いている席のAIの仲間：仲間の編成どおり。人と同じキャラなら、ボス戦と同じように空いているキャラに変わる
+let netLobbyAi=[];
+function lobbyAi(l){
+  if(netRole==='guest')return netLobbyAi.map(w=>({w}));
+  const taken=new Set(l.filter(e=>e.s>=0).map(e=>e.s)),used=new Set(l.map(e=>e.w)),out=[];
+  for(let i=0;i<3;i++){if(taken.has(i))continue;const o=TEAM.a[i]||{};let w=o.w;if(!WEAPONS[w]||used.has(w))w=freeWid(used);used.add(w);out.push({w,role:w===o.w?o.role:defaultRole(w)});}
+  return out;
+}
 function renderLobby(box){
-  if(!box)return;const l=lobbyList();box.textContent='';
+  if(!box)return;const l=lobbyList(),ai=lobbyAi(l);box.textContent='';
   for(let i=0;i<4;i++){const e=l[i],d=document.createElement('div');
-    if(!e){d.className='seat ai';d.innerHTML='<div style="height:68px;display:flex;align-items:center;justify-content:center;font-size:28px">🤖</div><b>AIの仲間</b><span>空いている席</span>';box.appendChild(d);continue;}
+    if(!e){const a=ai[i-l.length];d.className='seat ai';
+      if(a&&WEAPONS[a.w]){const img=document.createElement('img');img.alt='';img.src=charaIcon(a.w);d.appendChild(img);const b=document.createElement('b');b.textContent='AIの仲間';d.appendChild(b);
+        const sp=document.createElement('span');sp.textContent=WEAPONS[a.w].name;d.appendChild(sp);if(a.role&&ROLES[a.role]){const tg=document.createElement('div');tg.className='tag';tg.textContent=ROLES[a.role].name;d.appendChild(tg);}}
+      else d.innerHTML='<div style="height:68px;display:flex;align-items:center;justify-content:center;font-size:28px">🤖</div><b>AIの仲間</b><span>空いている席</span>';
+      box.appendChild(d);continue;}
     d.className='seat'+(e.me?' me':'');const w=WEAPONS[e.w]?e.w:'snipe';
     const img=document.createElement('img');img.alt='';img.src=charaIcon(w);d.appendChild(img);
     const b=document.createElement('b');b.textContent=e.n;d.appendChild(b);
@@ -5241,7 +5253,7 @@ function renderTeam(){
   fixTeamDup();
   const sel=(label,obj,val,on,dis)=>{const l=document.createElement('label');l.textContent=label;const s=document.createElement('select');
     for(const k in obj){const o=document.createElement('option');o.value=k;o.textContent=obj[k].name;o.title=obj[k].desc||'';if(k===val)o.selected=true;if(dis&&k!==val&&dis.has(k))o.disabled=true;s.appendChild(o);}
-    s.onchange=()=>{on(s.value);saveTeam();renderTeam();};l.appendChild(s);return l;};
+    s.onchange=()=>{on(s.value);saveTeam();renderTeam();try{renderLobby($('teamLobby'));netLobbySend();}catch(e){}};l.appendChild(s);return l;};
   const row=(name,col,parts)=>{const r=document.createElement('div');r.className='trow';const w=document.createElement('div');w.className='who';
     const dot=document.createElement('span');dot.className='dot';dot.style.background=col;w.append(dot,name);r.appendChild(w);for(const p of parts)r.appendChild(p);box.appendChild(r);};
   const fixed=t=>{const l=document.createElement('label');l.textContent='武器';const b=document.createElement('b');b.style.color='var(--ink)';b.style.fontSize='13px';b.textContent=t;l.appendChild(b);return l;};
