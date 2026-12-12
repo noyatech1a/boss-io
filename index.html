@@ -707,10 +707,6 @@ const BOSS_TYPES={
   sword:{name:'剣士 ザンバ',desc:'攻撃力がとても高く、動きもとても速い。光の斬撃が画面を走る',fx:'light',glow:'#9fd3ff',spd:2.0,dmg:1.5,pace:0.75,near:120,chargeMul:1.35,
     atks:['charge','fan','lines','branch'],cross:true,barrier:true,
     names:{charge:'突進斬り',fan:'飛ぶ斬撃',lines:'十字斬り',branch:'分かれ斬り',cross:'回転斬り',barrier:'構え（攻撃が効かない）',melee:'横なぎ'}},
-  ghost:{name:'お化け ユラリ',desc:'消えたり分身したり。あなたを追いかけるひとだまを飛ばす',fx:'ghost',glow:'#7fb2ff',
-    atks:['homing','burst','goo','bind','homing2'],sky:true,cloak:true,clone:true,
-    cloneFirst:20,cloneEvery:30,cloakFirst:28,cloakEvery:32,   // 分身と、消える技を早めに・多めに使う
-    names:{homing:'追いかけひとだま',homing2:'追いかけひとだま',bounce:'ひとだま',burst:'ひとだま散らし',goo:'呪いの沼',bind:'金しばり',blast:'鬼火',cloak:'消える',clone:'分身',melee:'ひっかき',sky:'消えて罠をはる'}},
   skeleton:{name:'骸骨 ホネゾウ',desc:'攻撃を受けるとバラバラになって、別の形に組み直す。最後は散らばった骨を時間内に全部こわさないと復活する',fx:'bone',glow:'#9dff7a',
     atks:['branch','blast','fan','charge'],summon:true,
     // 形態：体力が formAt の割合を切るたびに、バラバラになって次の形へ（reformTime秒、そのあいだは攻撃が効かない）
@@ -721,6 +717,10 @@ const BOSS_TYPES={
     // 最後の形で倒すと、骨が n 個散らばる。time 秒以内に全部こわせば勝ち。間に合わないと体力 revive の割合で復活
     bones:{n:6,hp:90,r:15,time:10,revive:0.3},
     names:{branch:'骨投げ',blast:'骨の柱',fan:'骨の雨',charge:'体当たり',burst:'骨はじき',lines:'骨の大なぎ',summon:'がいこつの手下を呼ぶ',melee:'骨の腕ふり'}},
+  ghost:{name:'お化け ユラリ',desc:'消えたり分身したり。あなたを追いかけるひとだまを飛ばす',fx:'ghost',glow:'#7fb2ff',
+    atks:['homing','burst','goo','bind','homing2'],sky:true,cloak:true,clone:true,
+    cloneFirst:20,cloneEvery:30,cloakFirst:28,cloakEvery:32,   // 分身と、消える技を早めに・多めに使う
+    names:{homing:'追いかけひとだま',homing2:'追いかけひとだま',bounce:'ひとだま',burst:'ひとだま散らし',goo:'呪いの沼',bind:'金しばり',blast:'鬼火',cloak:'消える',clone:'分身',melee:'ひっかき',sky:'消えて罠をはる'}},
   santa:{name:'サンタ ノエル',desc:'プレゼントを置く。中身は開くまでわからない（はずれも、サンタの複製も）',fx:'snow',glow:'#ffffff',
     atks:['gift','bounce','burst','charge','goo'],sky:true,
     names:{gift:'プレゼント',tbomb:'プレゼント爆弾',bounce:'雪玉',burst:'雪の結晶',charge:'そり突進',goo:'凍った床',melee:'袋ふり',sky:'そりで空へ'}},
@@ -1017,8 +1017,8 @@ function quickBossId(){const ids=Object.keys(BOSS_TYPES),c=clearedSet(),st=loadS
 // ボスの紹介：ふだんはひとことだけ。攻撃のしかけは「ヒント」を開いたときだけ見せる
 const BOSS_INTRO={
   sword:{tag:'光の剣をふるう、速くて強い剣士',lv:2,hint:['攻撃力と速さがとても高い。足を止めずに戦おう','赤い予告の線や扇形が見えたら、すぐ横へ逃げよう','回る光線は、回る向きと逆へすばやく横切ろう','超必殺：緑の円の中が安全']},
-  ghost:{tag:'すがたを消す、つかみどころのない影',lv:3,hint:['消えたり分身したりする。本物を見失わないように','ひとだまは追いかけてくる。横に動き続けてかわそう','紫の沼に入ると遅くなる','金しばり：大きな円の予告に入っていると、2秒間歩けなくなる（撃つ・技はできる）','超必殺：ボスのすぐそばが安全']},
   skeleton:{tag:'何度でも組み直す、骨の怪物',lv:2,hint:['攻撃を受けると、バラバラになって別の形に組み直す','最後は散らばった骨を、時間内に全部こわさないと復活する','手下の「がいこつ」も出てくる','超必殺：赤くないマスが安全']},
+  ghost:{tag:'すがたを消す、つかみどころのない影',lv:3,hint:['消えたり分身したりする。本物を見失わないように','ひとだまは追いかけてくる。横に動き続けてかわそう','紫の沼に入ると遅くなる','金しばり：大きな円の予告に入っていると、2秒間歩けなくなる（撃つ・技はできる）','超必殺：ボスのすぐそばが安全']},
   santa:{tag:'何をくれるかわからない、贈り物の主',lv:3,hint:['置かれるプレゼントは、ボスに有利な中身が多い','ケーキが出たら、食べられる前にこわそう（食べられると回復される）','サンタの複製や、ゆきだるまの手下も出てくる','超必殺：大きな円の外が安全']},
   robo:{tag:'すべての技を使う、最後の機械（上級者向け）',lv:4,hint:['全部の技を使ってくる','「修」のちびロボはボスを修理するので、最優先で倒そう','バリア中は攻撃が効かない。ちびロボを先に倒そう','空へ飛んだら紫の円に入らないように。捕まったら鍵を牢屋まで運んで助けよう','超必殺：太いビームの横が安全']}
 };
