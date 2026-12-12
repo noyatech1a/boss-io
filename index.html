@@ -5097,7 +5097,7 @@ function openBattle(){
     if(un&&c.has(bossTypeId)){bossTypeId=un;try{localStorage.setItem(BOSS_TYPE_KEY,bossTypeId);}catch(e){}}}
   battleStep='team';showTab('battle');
 }
-document.querySelectorAll('#menu .tab').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='battle'){openBattle();return;}showTab(b.dataset.tab);});
+document.querySelectorAll('#menu .tab').forEach(b=>b.onclick=()=>{charaBackTab=null;if(b.dataset.tab==='battle'){openBattle();return;}showTab(b.dataset.tab);});
 // ロビーにいる人（ホスト：自分と友達／友達：ホストから届いた一覧）
 let netLobby=[];
 function lobbyList(){
@@ -5146,14 +5146,15 @@ function renderBattle(){
 }
 $('homeCharBtn').onclick=()=>openChara(weaponId);
 $('homeAllBtn').onclick=()=>showTab('chara');
-$('teamCharBtn').onclick=()=>openChara(weaponId);
+let charaBackTab=null;   // 戦闘の画面から来たときは、キャラを選んだら戦闘の画面にもどる
+$('teamCharBtn').onclick=()=>{charaBackTab='battle';showTab('chara');try{$('weaponPick').querySelector('[aria-checked="true"]').scrollIntoView({block:'center'});}catch(e){}};
 $('homeBattleBtn').onclick=()=>openBattle();
 // ▶ プレイ：1回押すだけで、いまのキャラと仲間のまま、まだ倒していないボスとの戦いが始まる
 $('homePlayBtn').onclick=()=>{if(netRole==='guest')return;bossTypeId=quickBossId();try{localStorage.setItem(BOSS_TYPE_KEY,bossTypeId);}catch(e){}renderBossPick();startBoss();};
 $('teamBackBtn').onclick=()=>{battleStep='team';renderBattle();};
 $('charaBack').onclick=closeChara;
 $('charaPrev').onclick=()=>stepChara(-1);$('charaNext').onclick=()=>stepChara(1);
-$('charaPick').onclick=()=>{if(charaSet&&charaId){if(charaId!==weaponId&&widTaken(charaId)){$('charaPick').textContent='ほかの人が使っています';return;}charaSet(charaId);renderChara();closeChara();}};
+$('charaPick').onclick=()=>{if(charaSet&&charaId){if(charaId!==weaponId&&widTaken(charaId)){$('charaPick').textContent='ほかの人が使っています';return;}charaSet(charaId);renderChara();closeChara();if(charaBackTab==='battle'){charaBackTab=null;openBattle();}}};
 $('chara').addEventListener('click',e=>{if(e.target===$('chara'))closeChara();});
 addEventListener('keydown',e=>{if(!charaId||setOpen)return;
   if(e.code==='Escape'){e.preventDefault();closeChara();}
