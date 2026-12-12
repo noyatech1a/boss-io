@@ -1813,7 +1813,7 @@ function weaponFire(u,owner,a,w,dist){
     const c=u.swingN===1&&now-(u.swingAt||-9)<w.combo;u.swingN=c?0:1;u.swingAt=now;
     areaAttack(u,owner,'cone',a,w.range,w.spread,w.dmg*(c?w.comboMul:1),vol,{style:'slash',back:c});if(c&&u===P)addShake(3,0.12);return{d,bk};}
   if(w.area){areaAttack(u,owner,w.area,a,w.range,w.spread,w.dmg,vol,{heal:w.heal,style:w.fxs});return{d,bk};}
-  if(w.hop){startJump(u,a,clamp(dist!=null?dist:d,60,w.range),w.hop,w.dmg,w.blast);return{d,bk};}   // ジャンプ：小さく跳ぶ
+  if(w.hop){startJump(u,a,clamp(dist!=null?dist:d,60,w.range),w.hop,w.dmg,w.blast);u.dash.normal=true;return{d,bk};}   // ジャンプ：小さく跳ぶ
   if(w.rings){for(const g of w.rings)for(let i=0;i<g.n;i++)spawnShot(u,owner,a+(i+g.off)/g.n*Math.PI*2,g.speed,w.range,w.dmg,w.r,vol);return{d,bk};}   // ウッド：同心円
   if(w.blast){spawnBomb(u,owner,a,w.speed,clamp(dist!=null?dist:d,40,w.range),w.dmg,w.blast,w.r,vol);return{d,bk};}
   for(let i=0;i<w.pellets;i++){
@@ -1926,7 +1926,9 @@ function jumpLand(u,j){
     fx.push({kind:'ring',x:u.x,y:u.y,s0:u.r,s:R,t:0.35,T:0.35,col:'#ffffff',w:9});fx.push({kind:'ring',x:u.x,y:u.y,s0:u.r,s:R*1.15,t:0.5,T:0.5,col,w:5});
     for(let i=0;i<16;i++){const aa=i/16*7,sp=R*2.2;fx.push({kind:'dust',x:u.x,y:u.y,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp,t:0.45,T:0.45,s:11,col:'#c9b48a',drag:4});}
     burstChips(u.x,u.y,'#a08060',14,320);if(u===P)addShake(6,0.22);}
-  for(const tg of foesOf(u))if(alive(tg)&&Math.hypot(tg.x-u.x,tg.y-u.y)<j.blast+tg.r*0.5)techHit(u,tg,j.dmg);
+  let hit=false;for(const tg of foesOf(u))if(alive(tg)&&Math.hypot(tg.x-u.x,tg.y-u.y)<j.blast+tg.r*0.5){techHit(u,tg,j.dmg);hit=true;
+    if(j.normal)gainUlt(u,j.dmg);}   // ジャンプの通常攻撃：ふつうの攻撃と同じく、必殺技・覚醒ゲージがたまる
+  if(hit&&j.normal&&u===P&&mode==='boss'&&bossRun)bossRun.hits++;
 }
 // ワープ斬り：向いている方向にいちばん近い相手の目の前へ移動して切りつける（いなければ、その向きへ移動するだけ）
 function warpStrike(u,owner,a,k){
