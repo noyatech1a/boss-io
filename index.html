@@ -757,9 +757,9 @@ function cgLoad(){
   const local=/[?&]useLocalSdk=true/.test(location.search);
   if(!PORTAL&&!local)return;
   const w=$('netWrap');if(w)w.style.display='none';   // SDK が使えるとわかるまで、友達と遊ぶはかくしておく
-  const sc=document.createElement('script');sc.src='https://sdk.crazygames.com/crazygames-sdk-v3.js';
-  sc.onload=async()=>{try{const S=window.CrazyGames.SDK;await S.init();if(S.environment!=='crazygames'&&S.environment!=='local')return;CG=S;cgStart();}catch(e){}};
-  document.head.appendChild(sc);
+  const go=async()=>{try{const S=window.CrazyGames.SDK;await S.init();if(S.environment!=='crazygames'&&S.environment!=='local')return;CG=S;cgStart();}catch(e){}};
+  if(window.CrazyGames&&window.CrazyGames.SDK){go();return;}   // CrazyGames 用のファイルでは、頭で SDK を読みこんである
+  const sc=document.createElement('script');sc.src='https://sdk.crazygames.com/crazygames-sdk-v3.js';sc.onload=go;document.head.appendChild(sc);
 }
 async function cgStart(){
   const g=CG.game,w=$('netWrap');if(w)w.style.display='';
